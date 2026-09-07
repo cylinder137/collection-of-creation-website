@@ -12,6 +12,10 @@ public class Product {
     private Long id;
     private String name;
     private String code;
+    /** 归属开发者 ID（NULL = 造物集官方产品） */
+    private Long developerId;
+    /** 开发者署名（LEFT JOIN developer 带出，非表列） */
+    private String developerName;
     private String description;
     /** 价格（分） */
     private Integer price;

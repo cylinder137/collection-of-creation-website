@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * 产品服务：官网侧列表/详情（带缓存）+ 管理后台 CRUD（写后失效缓存）
+ * 产品服务：官网侧列表/详情（带缓存）+ 管理后台/开发者 CRUD（写后失效缓存）
  */
 @Service
 public class ProductService {
@@ -35,7 +35,7 @@ public class ProductService {
     @Cacheable(cacheNames = "products", key = "'list'")
     public List<ProductVO> listOnSale() {
         return productMapper.selectOnSale().stream()
-                .map(this::toVO)
+                .map(this::toPublicVO)
                 .toList();
     }
 
@@ -48,7 +48,7 @@ public class ProductService {
         if (p == null) {
             throw new BizException(404, "产品不存在");
         }
-        return toVO(p);
+        return toPublicVO(p);
     }
 
     /**
@@ -67,7 +67,7 @@ public class ProductService {
     /** 全部产品（含下架） */
     public List<ProductVO> listAll() {
         return productMapper.selectAll().stream()
-                .map(this::toVO)
+                .map(this::toPublicVO)
                 .toList();
     }
 
@@ -83,7 +83,7 @@ public class ProductService {
             input.setSort(0);
         }
         productMapper.insert(input);
-        return toVO(productMapper.selectById(input.getId()));
+        return toPublicVO(productMapper.selectById(input.getId()));
     }
 
     /** 更新产品（全量字段） */
@@ -103,7 +103,7 @@ public class ProductService {
         }
         input.setId(id);
         productMapper.updateById(input);
-        return toVO(productMapper.selectById(id));
+        return toPublicVO(productMapper.selectById(id));
     }
 
     /** 上架 / 下架 */
@@ -117,7 +117,7 @@ public class ProductService {
             throw new BizException("status 仅支持 0(下架) / 1(上架)");
         }
         productMapper.updateStatus(id, status);
-        return toVO(productMapper.selectById(id));
+        return toPublicVO(productMapper.selectById(id));
     }
 
     /**
@@ -156,11 +156,14 @@ public class ProductService {
         }
     }
 
-    private ProductVO toVO(Product p) {
+    /** 实体 → 展示 VO（价格分转元；开发者产品带署名） */
+    public ProductVO toPublicVO(Product p) {
         ProductVO vo = new ProductVO();
         vo.setId(p.getId());
         vo.setName(p.getName());
         vo.setCode(p.getCode());
+        vo.setDeveloperId(p.getDeveloperId());
+        vo.setDeveloperName(p.getDeveloperName());
         vo.setDescription(p.getDescription());
         vo.setVersion(p.getVersion());
         vo.setCoverUrl(p.getCoverUrl());

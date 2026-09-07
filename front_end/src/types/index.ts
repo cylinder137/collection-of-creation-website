@@ -12,6 +12,10 @@ export interface Product {
   name: string
   /** 产品编码，客户端对接用（如 coBrain） */
   code: string
+  /** 归属开发者 ID（null = 造物集官方产品） */
+  developerId: number | null
+  /** 开发者署名（null = 官方产品） */
+  developerName: string | null
   description: string
   /** 当前版本号 */
   version: string | null
@@ -120,6 +124,40 @@ export interface AdminProfile {
   username: string
   nickname: string
   role: number
+}
+
+// ==================== 开发者 ====================
+
+/** 开发者认证状态 */
+export const DEVELOPER_STATUS: Record<number, { label: string; type: 'info' | 'success' | 'warning' | 'danger' | 'primary' }> = {
+  0: { label: '待审核', type: 'warning' },
+  1: { label: '已通过', type: 'success' },
+  2: { label: '已拒绝', type: 'danger' },
+}
+
+/** 开发者信息（对齐后端 DeveloperVO） */
+export interface DeveloperProfile {
+  id: number
+  username: string
+  /** 开发者署名（产品页展示） */
+  nickname: string | null
+  /** 联系方式 */
+  contact: string | null
+  /** 认证申请说明 */
+  intro: string | null
+  /** 0待审核 1已通过 2已拒绝 */
+  status: number
+  rejectReason: string | null
+  reviewedAt: string | null
+  createdAt: string
+  /** 名下产品数 */
+  productCount: number
+}
+
+/** 开发者登录返回 */
+export interface DevLoginResult {
+  token: string
+  nickname: string | null
 }
 
 /** 统一响应体（http.ts 会自动解包，此处仅留档） */

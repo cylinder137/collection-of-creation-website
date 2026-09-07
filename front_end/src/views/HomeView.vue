@@ -60,6 +60,10 @@ const guideSteps = [
 
 const faqs = [
   {
+    q: '官网怎么不标价格？多少钱？',
+    a: '官网只做产品展示与安装包分发，不直接标价，避免比价打扰你挑选工具。下载安装包后，价格与购买流程都在产品客户端内完成；开发者上架的第三方软件，定价与获取方式由开发者在其产品内说明（详见产品简介）。',
+  },
+  {
     q: '激活码在哪里买？官网怎么没有购买按钮？',
     a: '购买入口做在了产品客户端里：打开已安装的软件，在「帮助 / 激活」中选择购买，按提示付款即可。官网只负责分发安装包，不参与交易，这样你不必在网页上手动复制机器码，也不用担心换浏览器导致机器码对不上。',
   },
@@ -182,7 +186,7 @@ function onCaptchaSuccess() {
           <h2 class="section-title">选择你的工具</h2>
           <p class="section-desc">
             所有产品均为 Windows 自解压安装包，下载后双击即可开始安装。
-            购买与激活在客户端内完成，官网不发售激活码。
+            价格与购买在客户端内完成，官网不直接标价、不发售激活码。
           </p>
         </div>
 
@@ -213,10 +217,11 @@ function onCaptchaSuccess() {
             <p class="product-desc">{{ product.description }}</p>
 
             <div class="product-meta">
-              <span class="product-price">
-                <em>¥</em>{{ product.price.toFixed(2) }}
+              <span v-if="product.developerName" class="product-src-tag">
+                开发者 · {{ product.developerName }}
               </span>
-              <span class="product-price-note">买断制 · 一单一机</span>
+              <span v-else class="product-src-tag product-src-tag--official">造物集官方</span>
+              <span class="product-price-note">价格与购买见客户端内说明</span>
             </div>
 
             <FlowButton
@@ -553,21 +558,26 @@ function onCaptchaSuccess() {
 
 .product-meta {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   margin-bottom: 20px;
+  flex-wrap: wrap;
 }
 
-.product-price {
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--text-main);
+.product-src-tag {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-color);
+  background: var(--brand-color-light);
+  border: 1px solid rgba(79, 110, 247, 0.18);
+  padding: 4px 12px;
+  border-radius: 999px;
 }
 
-.product-price em {
-  font-size: 16px;
-  font-style: normal;
-  margin-right: 2px;
+.product-src-tag--official {
+  color: #7c5cff;
+  background: rgba(124, 92, 255, 0.08);
+  border-color: rgba(124, 92, 255, 0.2);
 }
 
 .product-price-note {

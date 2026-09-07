@@ -20,6 +20,12 @@ const router = createRouter({
           component: () => import('@/views/HomeView.vue'),
           meta: { title: '造物集 · 创造者的集合' },
         },
+        {
+          path: 'developer',
+          name: 'developer-center',
+          component: () => import('@/views/DeveloperCenterView.vue'),
+          meta: { title: '开发者中心 · 造物集' },
+        },
       ],
     },
     {
