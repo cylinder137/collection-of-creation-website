@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zaowuji.back.mapper.DeveloperMapper">
+
+    <sql id="allColumns">
+        id, username, password, nickname, contact, intro, status, reject_reason, reviewed_at, created_at, updated_at
+    </sql>
+
+    <select id="selectById" resultType="com.zaowuji.back.entity.Developer">
+        SELECT <include refid="allColumns"/>
+        FROM developer
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByUsername" resultType="com.zaowuji.back.entity.Developer">
+        SELECT <include refid="allColumns"/>
+        FROM developer
+        WHERE username = #{username}
+    </select>
+
+    <select id="selectAll" resultType="com.zaowuji.back.entity.Developer">
+        SELECT <include refid="allColumns"/>
+        FROM developer
+        ORDER BY
+            CASE status WHEN 0 THEN 0 ELSE 1 END ASC,
+            created_at DESC, id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.zaowuji.back.entity.Developer"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO developer (username, password, nickname, contact, intro, status)
+        VALUES (#{username}, #{password}, #{nickname}, #{contact}, #{intro}, #{status})
+    </insert>
+
+    <update id="updateReview">
+        UPDATE developer
+        SET status        = #{status},
+            reject_reason = #{rejectReason},
+            reviewed_at   = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="reapply" parameterType="com.zaowuji.back.entity.Developer">
+        UPDATE developer
+        SET nickname      = #{nickname},
+            contact       = #{contact},
+            intro         = #{intro},
+            status        = 0,
+            reject_reason = NULL,
+            reviewed_at   = NULL
+        WHERE id = #{id}
+    </update>
+
+</mapper>

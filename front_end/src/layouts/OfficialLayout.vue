@@ -83,6 +83,7 @@ function onScroll() {
         </nav>
 
         <div class="header-actions">
+          <router-link class="dev-entry" to="/developer">开发者入驻</router-link>
           <el-button type="primary" round @click="scrollTo('#products')">
             <el-icon class="mr-1"><Download /></el-icon>
             下载客户端
@@ -116,6 +117,11 @@ function onScroll() {
             <h4>帮助</h4>
             <a href="#faq" @click.prevent="scrollTo('#faq')">常见问题</a>
             <a href="#about" @click.prevent="scrollTo('#about')">关于我们</a>
+          </div>
+          <div class="footer-col">
+            <h4>合作</h4>
+            <router-link to="/developer">开发者入驻</router-link>
+            <a href="#about" @click.prevent="scrollTo('#about')">商务合作</a>
           </div>
         </div>
       </div>
@@ -230,6 +236,22 @@ function onScroll() {
 
 .header-actions {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.dev-entry {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--brand-color);
+  cursor: pointer;
+  transition: opacity 0.18s;
+  white-space: nowrap;
+}
+
+.dev-entry:hover {
+  opacity: 0.75;
 }
 
 .mr-1 {

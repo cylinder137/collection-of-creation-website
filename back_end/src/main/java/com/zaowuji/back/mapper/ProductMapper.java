@@ -27,6 +27,12 @@ public interface ProductMapper {
     /** 物理删除产品（调用前须确认无订单/激活码关联） */
     int deleteById(@Param("id") Long id);
 
+    /** 某开发者的全部产品（含下架） */
+    List<Product> selectByDeveloperId(@Param("developerId") Long developerId);
+
+    /** 某开发者名下产品数 */
+    long countByDeveloperId(@Param("developerId") Long developerId);
+
     /** 新增产品 */
     int insert(Product product);
 

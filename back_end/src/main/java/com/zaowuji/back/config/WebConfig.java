@@ -18,11 +18,14 @@ import java.nio.file.Paths;
 public class WebConfig implements WebMvcConfigurer {
 
     private final AdminAuthInterceptor adminAuthInterceptor;
+    private final DeveloperAuthInterceptor developerAuthInterceptor;
     private final Path uploadRoot;
 
     public WebConfig(AdminAuthInterceptor adminAuthInterceptor,
+                     DeveloperAuthInterceptor developerAuthInterceptor,
                      @Value("${zaowuji.upload-dir:./uploads}") String uploadDir) {
         this.adminAuthInterceptor = adminAuthInterceptor;
+        this.developerAuthInterceptor = developerAuthInterceptor;
         this.uploadRoot = Paths.get(uploadDir).toAbsolutePath().normalize();
     }
 
@@ -32,6 +35,11 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/api/admin/**")
                 // 登录接口本身公开（换取令牌）
                 .excludePathPatterns("/api/admin/login");
+
+        registry.addInterceptor(developerAuthInterceptor)
+                .addPathPatterns("/api/developer/**")
+                // 认证申请与登录本身公开
+                .excludePathPatterns("/api/developer/register", "/api/developer/login");
     }
 
     @Override

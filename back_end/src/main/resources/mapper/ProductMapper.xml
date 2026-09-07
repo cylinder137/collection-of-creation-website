@@ -2,39 +2,71 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zaowuji.back.mapper.ProductMapper">
 
-    <sql id="allColumns">
-        id, name, code, description, price, version, cover_url, pay_qr_url, download_url, status, sort, created_at, updated_at
+    <!-- 公共 FROM/JOIN 片段 -->
+    <sql id="fromJoin">
+        FROM product p
+        LEFT JOIN developer d ON d.id = p.developer_id
     </sql>
 
     <select id="selectOnSale" resultType="com.zaowuji.back.entity.Product">
-        SELECT <include refid="allColumns"/>
-        FROM product
-        WHERE status = 1
-        ORDER BY sort ASC, id ASC
+        SELECT p.id, p.name, p.code, p.developer_id, p.description, p.price, p.version,
+               p.cover_url, p.pay_qr_url, p.download_url, p.status, p.sort,
+               p.created_at, p.updated_at,
+               d.nickname AS developer_name
+        <include refid="fromJoin"/>
+        WHERE p.status = 1
+        ORDER BY p.sort ASC, p.id ASC
     </select>
 
     <select id="selectById" resultType="com.zaowuji.back.entity.Product">
-        SELECT <include refid="allColumns"/>
-        FROM product
-        WHERE id = #{id}
+        SELECT p.id, p.name, p.code, p.developer_id, p.description, p.price, p.version,
+               p.cover_url, p.pay_qr_url, p.download_url, p.status, p.sort,
+               p.created_at, p.updated_at,
+               d.nickname AS developer_name
+        <include refid="fromJoin"/>
+        WHERE p.id = #{id}
     </select>
 
     <select id="selectByCode" resultType="com.zaowuji.back.entity.Product">
-        SELECT <include refid="allColumns"/>
-        FROM product
-        WHERE code = #{code}
+        SELECT p.id, p.name, p.code, p.developer_id, p.description, p.price, p.version,
+               p.cover_url, p.pay_qr_url, p.download_url, p.status, p.sort,
+               p.created_at, p.updated_at,
+               d.nickname AS developer_name
+        <include refid="fromJoin"/>
+        WHERE p.code = #{code}
     </select>
 
     <select id="selectAll" resultType="com.zaowuji.back.entity.Product">
-        SELECT <include refid="allColumns"/>
+        SELECT p.id, p.name, p.code, p.developer_id, p.description, p.price, p.version,
+               p.cover_url, p.pay_qr_url, p.download_url, p.status, p.sort,
+               p.created_at, p.updated_at,
+               d.nickname AS developer_name
+        <include refid="fromJoin"/>
+        ORDER BY p.sort ASC, p.id ASC
+    </select>
+
+    <!-- 开发者工作台：某开发者的全部产品（含下架） -->
+    <select id="selectByDeveloperId" resultType="com.zaowuji.back.entity.Product">
+        SELECT p.id, p.name, p.code, p.developer_id, p.description, p.price, p.version,
+               p.cover_url, p.pay_qr_url, p.download_url, p.status, p.sort,
+               p.created_at, p.updated_at,
+               d.nickname AS developer_name
+        <include refid="fromJoin"/>
+        WHERE p.developer_id = #{developerId}
+        ORDER BY p.sort ASC, p.id ASC
+    </select>
+
+    <!-- 统计某开发者名下产品数（管理后台开发者列表用） -->
+    <select id="countByDeveloperId" resultType="long">
+        SELECT COUNT(*)
         FROM product
-        ORDER BY sort ASC, id ASC
+        WHERE developer_id = #{developerId}
     </select>
 
     <insert id="insert" parameterType="com.zaowuji.back.entity.Product"
             useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO product (name, code, description, price, version, cover_url, pay_qr_url, download_url, status, sort)
-        VALUES (#{name}, #{code}, #{description}, #{price}, #{version}, #{coverUrl}, #{payQrUrl}, #{downloadUrl}, #{status}, #{sort})
+        INSERT INTO product (name, code, developer_id, description, price, version, cover_url, pay_qr_url, download_url, status, sort)
+        VALUES (#{name}, #{code}, #{developerId}, #{description}, #{price}, #{version}, #{coverUrl}, #{payQrUrl}, #{downloadUrl}, #{status}, #{sort})
     </insert>
 
     <update id="updateById" parameterType="com.zaowuji.back.entity.Product">

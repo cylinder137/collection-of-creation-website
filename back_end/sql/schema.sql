@@ -30,16 +30,20 @@ CREATE TABLE `product` (
   `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
   `name`        VARCHAR(100) NOT NULL                COMMENT '产品名称',
   `code`        VARCHAR(50)  NOT NULL                COMMENT '产品编码',
+  `developer_id` BIGINT      DEFAULT NULL            COMMENT '归属开发者（NULL=造物集官方产品）',
   `description` TEXT                                 COMMENT '产品简介',
   `price`       INT          NOT NULL DEFAULT 0      COMMENT '价格（分），必须 >= 0',
   `version`     VARCHAR(50)  DEFAULT NULL            COMMENT '当前版本号',
   `cover_url`   VARCHAR(255) DEFAULT NULL            COMMENT '封面图 URL',
+  `download_url` VARCHAR(500) DEFAULT NULL           COMMENT '安装包下载地址（exe 自解压安装包）',
+  `pay_qr_url`  VARCHAR(500) DEFAULT NULL            COMMENT '收款码图片地址',
   `status`      TINYINT      NOT NULL DEFAULT 1      COMMENT '状态：1上架 0下架',
   `sort`        INT          NOT NULL DEFAULT 0      COMMENT '排序权重，越小越靠前',
   `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updated_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_product_code` (`code`),
+  KEY `idx_product_developer` (`developer_id`),
   CONSTRAINT `chk_product_price`  CHECK (`price` >= 0),
   CONSTRAINT `chk_product_status` CHECK (`status` IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='产品表';
@@ -214,6 +218,27 @@ CREATE TABLE `operation_log` (
   KEY `idx_optlog_admin` (`admin_id`),
   CONSTRAINT `fk_optlog_admin` FOREIGN KEY (`admin_id`) REFERENCES `admin_user` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='操作日志表';
+
+-- ============================================================
+-- 9. 开发者表 developer（认证申请 + 登录账号）
+-- ============================================================
+DROP TABLE IF EXISTS `developer`;
+CREATE TABLE `developer` (
+  `id`            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `username`      VARCHAR(50)  NOT NULL                COMMENT '登录名（唯一）',
+  `password`      VARCHAR(100) NOT NULL                COMMENT 'BCrypt 加密密码（禁止明文）',
+  `nickname`      VARCHAR(50)  DEFAULT NULL            COMMENT '开发者署名（产品页展示）',
+  `contact`       VARCHAR(100) DEFAULT NULL            COMMENT '联系方式（QQ/手机/邮箱，管理员联系用）',
+  `intro`         TEXT                                 COMMENT '认证申请说明（想上架什么、软件介绍等）',
+  `status`        TINYINT      NOT NULL DEFAULT 0      COMMENT '认证状态：0待审核 1已通过 2已拒绝',
+  `reject_reason` VARCHAR(255) DEFAULT NULL            COMMENT '拒绝原因（拒绝时填写，展示给申请人）',
+  `reviewed_at`   DATETIME     DEFAULT NULL            COMMENT '审核时间',
+  `created_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '申请时间',
+  `updated_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_developer_username` (`username`),
+  CONSTRAINT `chk_developer_status` CHECK (`status` IN (0, 1, 2))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='开发者（认证申请 + 登录账号）';
 
 SET FOREIGN_KEY_CHECKS = 1;
 

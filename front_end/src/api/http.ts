@@ -13,18 +13,32 @@ import { signRequest, decodePayload } from './sign'
  *   敏感响应经 XOR+Base64 编码传输时自动解码（decodePayload）
  */
 
-const TOKEN_KEY = 'coc_admin_token'
+const ADMIN_TOKEN_KEY = 'coc_admin_token'
+const DEV_TOKEN_KEY = 'coc_dev_token'
 const ADMIN_ROUTE_PREFIX = '/admin'
+const DEV_ROUTE_PREFIX = '/developer'
 
 export function getAdminToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY)
+  return localStorage.getItem(ADMIN_TOKEN_KEY)
 }
 
 export function setAdminToken(token: string | null) {
   if (token) {
-    localStorage.setItem(TOKEN_KEY, token)
+    localStorage.setItem(ADMIN_TOKEN_KEY, token)
   } else {
-    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(ADMIN_TOKEN_KEY)
+  }
+}
+
+export function getDevToken(): string | null {
+  return localStorage.getItem(DEV_TOKEN_KEY)
+}
+
+export function setDevToken(token: string | null) {
+  if (token) {
+    localStorage.setItem(DEV_TOKEN_KEY, token)
+  } else {
+    localStorage.removeItem(DEV_TOKEN_KEY)
   }
 }
 
@@ -34,11 +48,19 @@ const http: AxiosInstance = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
-// 请求拦截：管理后台接口统一携带管理员令牌（无状态，后端逐次核验）
+// 请求拦截：管理后台接口统一携带管理员令牌；开发者中心接口携带开发者令牌
+// （两套令牌相互隔离，后端按路径分别验签核验）
 http.interceptors.request.use((config) => {
-  const token = getAdminToken()
-  if (token && config.url?.startsWith(ADMIN_ROUTE_PREFIX)) {
-    config.headers.Authorization = `Bearer ${token}`
+  if (config.url?.startsWith(ADMIN_ROUTE_PREFIX)) {
+    const token = getAdminToken()
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+  } else if (config.url?.startsWith(DEV_ROUTE_PREFIX)) {
+    const token = getDevToken()
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
   }
   return config
 })
@@ -53,6 +75,11 @@ http.interceptors.request.use((config) => {
 /** 是否是管理后台页面（用于 401 时判断要不要跳登录） */
 function isAdminPage(): boolean {
   return window.location.pathname.startsWith('/admin')
+}
+
+/** 是否是开发者中心页面 */
+function isDeveloperPage(): boolean {
+  return window.location.pathname.startsWith('/developer')
 }
 
 http.interceptors.response.use(
@@ -76,12 +103,20 @@ http.interceptors.response.use(
     const status = error.response?.status
     const message = error.response?.data?.message
 
-    // 401：管理员令牌失效/被禁用 → 清除缓存并回登录页
+    // 401：令牌失效/被禁用 → 清除缓存并按页面归属回登录入口
     if (status === 401) {
-      setAdminToken(null)
-      if (isAdminPage() && window.location.pathname !== '/admin') {
-        ElMessage.warning(message || '登录已过期，请重新登录')
-        window.location.replace('/admin')
+      if (isDeveloperPage()) {
+        setDevToken(null)
+        if (window.location.pathname !== '/developer') {
+          ElMessage.warning(message || '登录已过期，请重新登录')
+          window.location.replace('/developer')
+        }
+      } else if (isAdminPage()) {
+        setAdminToken(null)
+        if (window.location.pathname !== '/admin') {
+          ElMessage.warning(message || '登录已过期，请重新登录')
+          window.location.replace('/admin')
+        }
       }
     } else if (status === 403) {
       ElMessage.error(message || '没有权限执行该操作')

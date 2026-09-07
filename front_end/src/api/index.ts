@@ -8,6 +8,8 @@ import type {
   LicenseRecord,
   UserInfo,
   UserDetail,
+  DeveloperProfile,
+  DevLoginResult,
 } from '@/types'
 
 /** 产品（官网公开接口：展示 + 下载） */
@@ -128,6 +130,105 @@ export const adminApi = {
       method: 'post',
       data: fd,
       // 显式清掉默认 JSON 头：FormData 由浏览器自动生成 multipart boundary
+      headers: { 'Content-Type': undefined },
+    })
+  },
+
+  // ---------- 开发者认证审核 ----------
+
+  /** 开发者认证申请列表（待审核优先） */
+  listDevelopers() {
+    return request<DeveloperProfile[]>({ url: '/admin/developers', method: 'get' })
+  },
+
+  /** 审核通过 */
+  approveDeveloper(id: number) {
+    return request<DeveloperProfile>({ url: `/admin/developers/${id}/approve`, method: 'post' })
+  },
+
+  /** 审核拒绝（附原因） */
+  rejectDeveloper(id: number, reason: string) {
+    return request<DeveloperProfile>({
+      url: `/admin/developers/${id}/reject`,
+      method: 'post',
+      data: { reason },
+    })
+  },
+}
+
+/**
+ * 开发者中心接口（/api/developer/**）
+ * register/login 公开；其余自动携带开发者 Bearer 令牌（与管理员令牌隔离）
+ */
+export const developerApi = {
+  /** 提交开发者认证申请 */
+  register(data: {
+    username: string
+    password: string
+    nickname: string
+    contact: string
+    intro: string
+  }) {
+    return request<DeveloperProfile>({ url: '/developer/register', method: 'post', data })
+  },
+
+  /** 登录（认证通过后） */
+  login(username: string, password: string) {
+    return request<DevLoginResult>({
+      url: '/developer/login',
+      method: 'post',
+      data: { username, password },
+    })
+  },
+
+  /** 当前开发者信息（认证状态 / 拒绝原因） */
+  me() {
+    return request<DeveloperProfile>({ url: '/developer/me', method: 'get' })
+  },
+
+  /** 被拒后重新提交申请 */
+  reapply(data: { nickname: string; contact: string; intro: string }) {
+    return request<DeveloperProfile>({ url: '/developer/reapply', method: 'post', data })
+  },
+
+  /** 我的产品（含下架） */
+  listMyProducts() {
+    return request<Product[]>({ url: '/developer/products', method: 'get' })
+  },
+
+  /** 新建产品 */
+  createProduct(data: ProductInput) {
+    return request<Product>({ url: '/developer/products', method: 'post', data })
+  },
+
+  /** 更新产品（全量字段） */
+  updateProduct(id: number, data: ProductInput) {
+    return request<Product>({ url: `/developer/products/${id}`, method: 'put', data })
+  },
+
+  /** 上架 / 下架 */
+  setProductStatus(id: number, status: number) {
+    return request<Product>({
+      url: `/developer/products/${id}/status`,
+      method: 'patch',
+      data: { status },
+    })
+  },
+
+  /** 删除产品 */
+  deleteProduct(id: number) {
+    return request<null>({ url: `/developer/products/${id}`, method: 'delete' })
+  },
+
+  /** 上传文件（封面图 cover / 安装包 package） */
+  uploadFile(file: File, kind: 'cover' | 'package') {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('kind', kind)
+    return request<{ url: string }>({
+      url: '/developer/upload',
+      method: 'post',
+      data: fd,
       headers: { 'Content-Type': undefined },
     })
   },

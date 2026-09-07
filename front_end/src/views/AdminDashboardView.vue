@@ -3,8 +3,8 @@ import { computed, onMounted, reactive, ref, type Ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { Refresh, Plus, Checked, Download, Warning, Delete, Upload, Picture, CircleClose, User } from '@element-plus/icons-vue'
 import { adminApi } from '@/api'
-import type { LicenseRecord, Order, Product, ProductInput, UserDetail, UserInfo } from '@/types'
-import { LICENSE_STATUS, ORDER_STATUS } from '@/types'
+import type { DeveloperProfile, LicenseRecord, Order, Product, ProductInput, UserDetail, UserInfo } from '@/types'
+import { DEVELOPER_STATUS, LICENSE_STATUS, ORDER_STATUS } from '@/types'
 
 /**
  * 管理后台主界面
@@ -18,30 +18,35 @@ import { LICENSE_STATUS, ORDER_STATUS } from '@/types'
  * 所有接口走 /api/admin/**，每次请求自动携带令牌，后端逐次核验身份。
  */
 
-const activeTab = ref<'orders' | 'users' | 'licenses' | 'products'>('orders')
+const activeTab = ref<'orders' | 'users' | 'licenses' | 'products' | 'developers'>('orders')
 const loading = ref(false)
 
 const orders = ref<Order[]>([])
 const users = ref<UserInfo[]>([])
 const licenses = ref<LicenseRecord[]>([])
 const products = ref<Product[]>([])
+const developers = ref<DeveloperProfile[]>([])
 
 /** 待人工核验订单数（角标） */
 const pendingCount = computed(() => orders.value.filter((o) => o.status === 0).length)
+/** 待审核开发者数（角标） */
+const pendingDevCount = computed(() => developers.value.filter((d) => d.status === 0).length)
 
 async function loadAll() {
   loading.value = true
   try {
-    const [orderList, userList, licenseList, productList] = await Promise.all([
+    const [orderList, userList, licenseList, productList, developerList] = await Promise.all([
       adminApi.listOrders(),
       adminApi.listUsers(),
       adminApi.listLicenses(),
       adminApi.listProducts(),
+      adminApi.listDevelopers(),
     ])
     orders.value = orderList
     users.value = userList
     licenses.value = licenseList
     products.value = productList
+    developers.value = developerList
   } finally {
     loading.value = false
   }
@@ -120,6 +125,45 @@ async function revokeLicense(row: LicenseRecord) {
   }
   await adminApi.revokeLicense(row.id)
   ElMessage.success('已吊销')
+  await loadAll()
+}
+
+// ==================== 开发者认证审核 ====================
+
+async function approveDeveloper(row: DeveloperProfile) {
+  try {
+    await ElMessageBox.confirm(
+      `确认通过「${row.username}」（${row.nickname || '未填署名'}）的开发者认证？\n通过后其可登录官网开发者中心，自助发布/上架自己的软件。`,
+      '开发者认证',
+      { type: 'warning', confirmButtonText: '确认通过', cancelButtonText: '取消' },
+    )
+  } catch {
+    return
+  }
+  await adminApi.approveDeveloper(row.id)
+  ElMessage.success('已通过认证')
+  await loadAll()
+}
+
+/** 拒绝认证：必须填原因（展示给申请人，可据此修改后重新申请） */
+async function rejectDeveloper(row: DeveloperProfile) {
+  let reason = ''
+  try {
+    const r = await ElMessageBox.prompt(
+      `拒绝「${row.username}」的认证申请。请填写拒绝原因（将展示给申请人，ta 可修改资料后重新提交）：`,
+      '拒绝认证',
+      {
+        inputType: 'textarea',
+        inputPlaceholder: '如：申请信息不完整 / 软件类型与平台定位不符',
+        inputValidator: (v: string) => (v && v.trim() ? true : '请填写拒绝原因'),
+      },
+    )
+    reason = r.value.trim()
+  } catch {
+    return
+  }
+  await adminApi.rejectDeveloper(row.id, reason)
+  ElMessage.success('已拒绝该申请')
   await loadAll()
 }
 
@@ -507,6 +551,12 @@ function fmtTime(t: string | null | undefined) {
             </template>
           </el-table-column>
           <el-table-column prop="version" label="版本" width="90" />
+          <el-table-column label="归属" width="130">
+            <template #default="{ row }">
+              <span v-if="row.developerName" class="dev-tag">开发者 · {{ row.developerName }}</span>
+              <span v-else class="cell-muted">官方</span>
+            </template>
+          </el-table-column>
           <el-table-column label="价格" width="100">
             <template #default="{ row }">¥{{ row.price }}</template>
           </el-table-column>
@@ -545,6 +595,73 @@ function fmtTime(t: string | null | undefined) {
             </template>
           </el-table-column>
           <template #empty>暂无产品</template>
+        </el-table>
+      </el-tab-pane>
+
+      <!-- ============ 开发者认证审核 ============ -->
+      <el-tab-pane name="developers">
+        <template #label>
+          <el-badge :value="pendingDevCount" :hidden="pendingDevCount === 0" class="tab-badge">
+            开发者认证
+          </el-badge>
+        </template>
+        <el-alert
+          class="mb-3"
+          type="info"
+          :closable="false"
+          show-icon
+          title="开发者在此提交认证申请，审核通过后可在官网自助发布软件。超过 90MB 的安装包（公网隧道限制）需由你加开发者 QQ 沟通后，在本机 localhost:8082 后台上传代发。"
+        />
+        <el-table :data="developers" stripe>
+          <el-table-column prop="id" label="ID" width="70" />
+          <el-table-column prop="username" label="登录名" width="120">
+            <template #default="{ row }">
+              <code class="license-key">{{ row.username }}</code>
+            </template>
+          </el-table-column>
+          <el-table-column prop="nickname" label="署名" width="110">
+            <template #default="{ row }">{{ row.nickname || '—' }}</template>
+          </el-table-column>
+          <el-table-column prop="contact" label="联系方式" width="130" />
+          <el-table-column label="申请说明" min-width="190">
+            <template #default="{ row }">
+              <el-tooltip :content="row.intro || ''" placement="top" :show-after="300">
+                <span class="intro-cell">{{ row.intro || '—' }}</span>
+              </el-tooltip>
+            </template>
+          </el-table-column>
+          <el-table-column prop="productCount" label="产品数" width="76" />
+          <el-table-column label="状态" width="96">
+            <template #default="{ row }">
+              <el-tag :type="DEVELOPER_STATUS[row.status]?.type ?? 'info'">
+                {{ DEVELOPER_STATUS[row.status]?.label ?? row.status }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="申请时间" width="160">
+            <template #default="{ row }">{{ fmtTime(row.createdAt) }}</template>
+          </el-table-column>
+          <el-table-column label="操作" width="150" fixed="right">
+            <template #default="{ row }">
+              <template v-if="row.status === 0">
+                <el-button size="small" type="success" plain :icon="Checked" @click="approveDeveloper(row)">
+                  通过
+                </el-button>
+                <el-button size="small" type="danger" plain :icon="Warning" @click="rejectDeveloper(row)">
+                  拒绝
+                </el-button>
+              </template>
+              <el-tooltip
+                v-else-if="row.status === 2 && row.rejectReason"
+                :content="`拒绝原因：${row.rejectReason}`"
+                placement="top"
+              >
+                <span class="cell-muted link-like">查看原因</span>
+              </el-tooltip>
+              <span v-else class="cell-muted">—</span>
+            </template>
+          </el-table-column>
+          <template #empty>暂无开发者认证申请</template>
         </el-table>
       </el-tab-pane>
     </el-tabs>
@@ -816,6 +933,30 @@ function fmtTime(t: string | null | undefined) {
 .cell-muted {
   color: var(--text-tertiary);
   font-size: 13px;
+}
+
+.link-like {
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
+.dev-tag {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #7c5cff;
+  background: rgba(124, 92, 255, 0.08);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.intro-cell {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 .download-cell {
