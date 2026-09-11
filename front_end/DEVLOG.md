@@ -79,3 +79,10 @@
 - AdminDashboardView：订单核验表格新增「下单人联系方式」列（人工核验收款时核对用）；新增「用户」标签页（联系方式建档列表 + 订单数/激活码数统计）；用户详情弹窗聚合展示基本信息 / 名下订单 / 名下激活码
 - 微信认证登录已废除，买家以下单联系方式为唯一标识（后端 user.contact），页面文案同步说明
 - `npm run type-check` 通过（提交人：Claw 助手 / cylinder137 授权）
+
+
+## 2026-09-11 10:25 — 删除 FAQ 板块 + 新增「网页开发服务」板块
+- 删除首页 FAQ：`views/HomeView.vue` 的 `faqs` 数据、`<section id="faq">` 区块及对应样式（含仅 FAQ 使用的 `.container--narrow`）；同步删除 `layouts/OfficialLayout.vue` 的导航锚点与页脚链接（提交人：Tinker / cylinder137 授权）
+- 新增首页「网页开发服务」板块（`<section id="service">`，位于「安装与激活」与「关于我们」之间）：展示外包开发海报 `public/image/outsourcing-poster.jpg`；顶部导航新增「开发服务」入口（提交人：Tinker / cylinder137 授权）
+- AI 客服：API Key 改由本地环境变量 `DEEPSEEK_API_KEY` 注入（存放于仓库外 `C:\Users\Administrator\.tinker\zaowuji-ai-key.txt`，未写入仓库）；并修正系统提示词中已下线的「常见问题」板块指引，改为「产品下载 / 安装与激活 / 网页开发服务 / 关于我们」（提交人：Tinker / cylinder137 授权）
+- 构建：`npm run build` 通过并部署，线上 https://collectionofcreations.uk 已生效（提交人：Tinker / cylinder137 授权）
