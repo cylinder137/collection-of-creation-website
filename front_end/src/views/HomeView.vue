@@ -58,37 +58,6 @@ const guideSteps = [
   },
 ]
 
-const faqs = [
-  {
-    q: '官网怎么不标价格？多少钱？',
-    a: '官网只做产品展示与安装包分发，不直接标价，避免比价打扰你挑选工具。下载安装包后，价格与购买流程都在产品客户端内完成；开发者上架的第三方软件，定价与获取方式由开发者在其产品内说明（详见产品简介）。',
-  },
-  {
-    q: '激活码在哪里买？官网怎么没有购买按钮？',
-    a: '购买入口做在了产品客户端里：打开已安装的软件，在「帮助 / 激活」中选择购买，按提示付款即可。官网只负责分发安装包，不参与交易，这样你不必在网页上手动复制机器码，也不用担心换浏览器导致机器码对不上。',
-  },
-  {
-    q: '激活需要一直联网吗？',
-    a: '不需要。首次激活需要联网向服务端申请一次激活码；激活成功后，激活码与 RSA 签名会保存在本机，之后每次启动只做本地验签，完全离线也能用。服务端仅在你主动发起在线核验时才会被访问。',
-  },
-  {
-    q: '一个激活码能用几台电脑？',
-    a: '一单一机：每笔订单只能为一台机器签发激活码。激活码与机器码哈希强绑定，换机器后原激活码无法使用。',
-  },
-  {
-    q: '换电脑或重装系统后怎么办？',
-    a: '重装系统一般不影响（机器码取自硬件特征）。更换整机属于新设备，请联系客服（官网底部邮箱或在客户端内提交解绑申请），我们会为你做设备迁移。',
-  },
-  {
-    q: '支持哪些操作系统？',
-    a: '目前所有产品均提供 Windows 10 及以上版本的 exe 自解压安装包，安装过程需要管理员权限（用于读取硬件特征生成机器码）。',
-  },
-  {
-    q: '安装包安全吗？会不会有捆绑？',
-    a: '所有安装包均由造物集官方签名打包，不含任何第三方捆绑。若杀软误报，可比对官网提供的文件哈希或联系我们处理。',
-  },
-]
-
 function scrollToAnchor(selector: string) {
   document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
@@ -259,26 +228,20 @@ function onCaptchaSuccess() {
       </div>
     </section>
 
-    <!-- ============ 常见问题 ============ -->
-    <section id="faq" class="section section--subtle">
-      <div class="container container--narrow">
+    <!-- ============ 关于我们 ============ -->
+    <!-- ============ 网页开发服务 ============ -->
+    <section id="service" class="section section--subtle">
+      <div class="container">
         <div class="section-head">
-          <span class="section-eyebrow">FAQ</span>
-          <h2 class="section-title">常见问题</h2>
+          <span class="section-eyebrow">SERVICES</span>
+          <h2 class="section-title">网页开发服务</h2>
         </div>
-
-        <el-collapse class="faq-collapse">
-          <el-collapse-item v-for="(item, index) in faqs" :key="index" :name="index">
-            <template #title>
-              <span class="faq-question">{{ item.q }}</span>
-            </template>
-            <p class="faq-answer">{{ item.a }}</p>
-          </el-collapse-item>
-        </el-collapse>
+        <div class="service-poster">
+          <img src="/image/outsourcing-poster.jpg" alt="造物集 · 网页开发服务" />
+        </div>
       </div>
     </section>
 
-    <!-- ============ 关于我们 ============ -->
     <section id="about" class="section">
       <div class="container about">
         <div class="about-copy">
@@ -632,33 +595,24 @@ function onCaptchaSuccess() {
   color: var(--text-secondary);
 }
 
-/* ---------- FAQ ---------- */
-
-.container--narrow {
-  max-width: 860px;
-}
-
-.faq-collapse {
-  background: #fff;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  padding: 0 20px;
-}
-
-.faq-question {
-  font-size: 15.5px;
-  font-weight: 600;
-}
-
-.faq-answer {
-  font-size: 14.5px;
-  color: var(--text-secondary);
-  line-height: 1.8;
-  padding-right: 12px;
-}
-
 /* ---------- 关于我们 ---------- */
+
+/* ---------- 网页开发服务 ---------- */
+
+.service-poster {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.service-poster img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.07);
+}
 
 .about {
   display: grid;

@@ -12,7 +12,7 @@ import AiChatWidget from '../components/AiChatWidget.vue'
 const navItems = [
   { target: '#products', label: '产品下载' },
   { target: '#guide', label: '安装与激活' },
-  { target: '#faq', label: '常见问题' },
+  { target: '#service', label: '开发服务' },
   { target: '#about', label: '关于我们' },
 ]
 
@@ -115,7 +115,6 @@ function onScroll() {
           </div>
           <div class="footer-col">
             <h4>帮助</h4>
-            <a href="#faq" @click.prevent="scrollTo('#faq')">常见问题</a>
             <a href="#about" @click.prevent="scrollTo('#about')">关于我们</a>
           </div>
           <div class="footer-col">
